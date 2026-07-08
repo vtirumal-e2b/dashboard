@@ -3,7 +3,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import type React from 'react'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { PROTECTED_URLS } from '@/configs/urls'
 import {
   defaultErrorToast,
@@ -56,14 +56,11 @@ export function DevinOutpostsSetupForm({
     })
   )
 
-  const canSubmit = useMemo(
-    () =>
-      template.trim().length > 0 &&
-      apiUrl.trim().length > 0 &&
-      poolId.trim().length > 0 &&
-      outpostsToken.trim().length > 0,
-    [apiUrl, outpostsToken, poolId, template]
-  )
+  const canSubmit =
+    template.trim().length > 0 &&
+    apiUrl.trim().length > 0 &&
+    poolId.trim().length > 0 &&
+    outpostsToken.trim().length > 0
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
