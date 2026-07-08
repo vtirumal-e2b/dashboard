@@ -32,6 +32,14 @@ const sandboxRepositoryProcedure = protectedTeamProcedure.use(
   )
 )
 
+const DevinOutpostsLaunchInputSchema = z.object({
+  acceptorId: z.string().trim().min(1).max(128).optional(),
+  apiUrl: z.string().trim().url().default('https://api.devin.ai'),
+  outpostsToken: z.string().trim().min(1).max(4096),
+  poolId: z.string().trim().min(1).max(256),
+  template: z.string().trim().min(1).max(128).default('devin-outposts'),
+})
+
 export const sandboxRouter = createTRPCRouter({
   // QUERIES
 
@@ -309,6 +317,112 @@ export const sandboxRouter = createTRPCRouter({
       }
     }),
 
+  launchDevinOutposts: protectedTeamProcedure
+    .input(DevinOutpostsLaunchInputSchema)
+    .mutation(async ({ ctx, input }) => {
+      const { session, teamId } = ctx
+      const template = normalizeTerminalTemplate(input.template)
+      if (!template) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'Invalid Devin Outposts template',
+        })
+      }
+
+      const acceptorId =
+        input.acceptorId?.trim() ??
+        `e2b-dashboard-${Date.now().toString(36)}-${Math.random()
+          .toString(36)
+          .slice(2, 8)}`
+      const stateDir = `/home/user/.devin/worker/sessions/${acceptorId}`
+
+      const connectionOpts = {
+        apiUrl: process.env.NEXT_PUBLIC_INFRA_API_URL,
+        domain: process.env.NEXT_PUBLIC_E2B_DOMAIN,
+        sandboxUrl: process.env.NEXT_PUBLIC_E2B_SANDBOX_URL,
+        headers: authHeaders(session.access_token, teamId),
+      }
+
+      let sandbox: Sandbox | undefined
+
+      try {
+        sandbox = await Sandbox.create(template, {
+          ...connectionOpts,
+          timeoutMs: TERMINAL_SANDBOX_TIMEOUT_MS,
+          lifecycle: {
+            onTimeout: 'pause',
+            autoResume: true,
+          },
+          envs: {
+            DEVIN_ACCEPTOR_ID: acceptorId,
+            DEVIN_API_URL: input.apiUrl,
+            DEVIN_OUTPOSTS_TOKEN: input.outpostsToken,
+            DEVIN_OUTPOST_POOL_ID: input.poolId,
+            DEVIN_REMOTE_STATE_DIR: stateDir,
+          },
+          metadata: {
+            source: 'dashboard-devin-outposts',
+            template,
+            userId: session.user.id,
+          },
+        })
+
+        const workerArgs = [
+          'worker',
+          'start',
+          `--api-url=${shellQuote(input.apiUrl)}`,
+          `--pool=${shellQuote(input.poolId)}`,
+          `--acceptor-id=${shellQuote(acceptorId)}`,
+        ]
+
+        const result = await sandbox.commands.run(
+          [
+            'mkdir -p /mnt/repos "$DEVIN_REMOTE_STATE_DIR"',
+            'cd /mnt/repos',
+            `(${[
+              `nohup devin ${workerArgs.join(' ')} </dev/null > /home/user/devin-worker.log 2>&1 & worker_pid=$!`,
+              'sleep 2',
+              'if ! kill -0 "$worker_pid" 2>/dev/null; then echo "Devin worker exited during startup" >&2; tail -200 /home/user/devin-worker.log >&2 || true; exit 1; fi',
+              'echo "$worker_pid"',
+            ].join('; ')})`,
+          ].join(' && '),
+          { timeoutMs: 30_000 }
+        )
+
+        if (result.exitCode !== 0) {
+          throw new Error(
+            result.stderr || result.stdout || 'Failed to start Devin worker'
+          )
+        }
+
+        return {
+          acceptorId,
+          sandboxId: sandbox.sandboxId,
+          workerLogPath: '/home/user/devin-worker.log',
+          workerPid: result.stdout.trim(),
+        }
+      } catch (error) {
+        await sandbox?.kill().catch(() => undefined)
+
+        if (error instanceof TimeoutError) {
+          throw new TRPCError({
+            code: 'TIMEOUT',
+            message: 'Timed out starting Devin Outposts worker',
+            cause: error,
+          })
+        }
+
+        throw new TRPCError({
+          code: 'INTERNAL_SERVER_ERROR',
+          message:
+            error instanceof Error
+              ? error.message
+              : 'Failed to start Devin Outposts worker',
+          cause: error,
+        })
+      }
+    }),
+
   // Explicit, user-triggered resume of a paused sandbox for the inspect view.
   // The control-plane connect (which resumes + sets TTL) runs server-side so
   // the account token never reaches the browser; returns the sandbox-scoped
@@ -430,3 +544,7 @@ export const sandboxRouter = createTRPCRouter({
       return sandbox.pty.kill(input.pid)
     }),
 })
+
+function shellQuote(value: string) {
+  return `'${value.replaceAll("'", "'\\''")}'`
+}
