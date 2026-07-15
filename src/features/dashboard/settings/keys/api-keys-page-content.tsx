@@ -10,6 +10,7 @@ import { CatchErrorBoundary } from '@/ui/error'
 import { SearchIcon } from '@/ui/primitives/icons'
 import { Input } from '@/ui/primitives/input'
 import { Skeleton } from '@/ui/primitives/skeleton'
+import { ApiKeysEmpty } from './api-keys-empty'
 import { ApiKeysTable } from './api-keys-table'
 import { matchesApiKeySearch } from './api-keys-utils'
 import { CreateApiKeyDialog } from './create-api-key-dialog'
@@ -91,6 +92,8 @@ const ApiKeysTableContent = ({ query }: { query: string }) => {
   const filtered = useMemo(() => {
     return sortedKeys.filter((k) => matchesApiKeySearch(k, query))
   }, [sortedKeys, query])
+
+  if (apiKeys.length === 0) return <ApiKeysEmpty />
 
   return <ApiKeysTable apiKeys={filtered} totalKeyCount={apiKeys.length} />
 }
