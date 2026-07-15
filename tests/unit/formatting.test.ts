@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   formatAveragingPeriod,
+  formatAxisNumber,
   formatChartTimestampLocal,
   formatChartTimestampUTC,
   formatCPUCores,
+  formatCurrency,
   formatDateParts,
   formatDecimal,
   formatDuration,
@@ -202,6 +204,46 @@ describe('Number Formatting', () => {
 
     it('formats multiple cores', () => {
       expect(formatCPUCores(4)).toBe('4 cores')
+    })
+  })
+
+  describe('formatAxisNumber', () => {
+    it('uses compact notation for values of 1000 or more', () => {
+      expect(formatAxisNumber(1000)).toBe('1K')
+      expect(formatAxisNumber(1500000)).toBe('2M')
+    })
+
+    it('uses two decimals for fractional values between 0 and 1', () => {
+      expect(formatAxisNumber(0.5)).toBe('0.50')
+    })
+
+    it('formats small whole numbers with grouping', () => {
+      expect(formatAxisNumber(999)).toBe('999')
+    })
+
+    it('respects a custom locale', () => {
+      expect(formatAxisNumber(1500000, 'de-DE')).toContain('Mio')
+      expect(formatAxisNumber(1500000, 'de-DE')).not.toBe(
+        formatAxisNumber(1500000, 'en-US')
+      )
+    })
+  })
+
+  describe('formatCurrency', () => {
+    it('formats USD in en-US by default', () => {
+      expect(formatCurrency(1234.5)).toBe('$1,234.50')
+    })
+
+    it('always shows two fraction digits', () => {
+      expect(formatCurrency(1000)).toBe('$1,000.00')
+    })
+
+    it('supports other currencies', () => {
+      expect(formatCurrency(9.99, 'EUR')).toBe('€9.99')
+    })
+
+    it('formats negative amounts', () => {
+      expect(formatCurrency(-5)).toBe('-$5.00')
     })
   })
 
