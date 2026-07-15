@@ -31,6 +31,7 @@ import {
   DataTableHeader,
   DataTableRow,
 } from '@/ui/data-table'
+import { Loader } from '@/ui/primitives/loader'
 import { SIDEBAR_TRANSITION_CLASSNAMES } from '@/ui/primitives/sidebar'
 import { SandboxesHeader } from './header'
 import type { SandboxStartedAtFilter } from './stores/table-store'
@@ -196,10 +197,18 @@ function SandboxesTableView({
 
       <div
         className={cn(
-          'bg-bg mt-4 flex-1 w-full overflow-x-auto md:max-w-[calc(calc(100svw-48px)-var(--sidebar-width-active))]',
+          'bg-bg relative mt-4 flex-1 w-full overflow-x-auto md:max-w-[calc(calc(100svw-48px)-var(--sidebar-width-active))]',
           SIDEBAR_TRANSITION_CLASSNAMES
         )}
       >
+        {isFetching && (
+          <output
+            aria-label="Loading sandboxes"
+            className="bg-bg/60 absolute inset-0 z-20 flex items-center justify-center backdrop-blur-sm"
+          >
+            <Loader variant="slash" />
+          </output>
+        )}
         <DataTable
           className={cn(
             'h-full overflow-y-auto md:min-w-[calc(100svw-48px-var(--sidebar-width-active))]',
@@ -260,7 +269,7 @@ export function NewSandboxesTable() {
   const {
     data,
     refetch,
-    isFetching,
+    isRefetching,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
@@ -288,7 +297,7 @@ export function NewSandboxesTable() {
       sandboxes={sandboxes}
       columns={sandboxListColumns}
       refetch={refetch}
-      isFetching={isFetching}
+      isFetching={isRefetching}
       hasNextPage={hasNextPage}
       isFetchingNextPage={isFetchingNextPage}
       fetchNextPage={fetchNextPage}
@@ -301,7 +310,7 @@ export function LegacySandboxesTable() {
   const trpc = useTRPC()
   const legacySandboxListColumns = useLegacySandboxListColumns()
 
-  const { data, refetch, isFetching } = useSuspenseQuery(
+  const { data, refetch, isRefetching } = useSuspenseQuery(
     trpc.sandboxes.getSandboxes.queryOptions(
       { teamSlug },
       {
@@ -317,7 +326,7 @@ export function LegacySandboxesTable() {
       sandboxes={data.sandboxes}
       columns={legacySandboxListColumns}
       refetch={refetch}
-      isFetching={isFetching}
+      isFetching={isRefetching}
     />
   )
 }
