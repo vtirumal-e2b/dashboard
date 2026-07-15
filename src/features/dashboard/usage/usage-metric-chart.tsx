@@ -4,6 +4,7 @@ import { DialogTitle } from '@radix-ui/react-dialog'
 import { useState } from 'react'
 import { AnimatedMetricDisplay } from '@/features/dashboard/sandboxes/monitoring/charts/animated-metric-display'
 import { cn } from '@/lib/utils'
+import HelpTooltip from '@/ui/help-tooltip'
 import {
   Card,
   CardContent,
@@ -21,13 +22,30 @@ type UsageMetricType = 'sandboxes' | 'cost' | 'vcpu' | 'ram'
 
 interface MetricConfig {
   title: string
+  description: string
 }
 
 const METRIC_CONFIGS: Record<UsageMetricType, MetricConfig> = {
-  sandboxes: { title: 'Started & Resumed Sandboxes' },
-  cost: { title: 'Usage Cost' },
-  vcpu: { title: 'vCPU Hours' },
-  ram: { title: 'RAM Hours' },
+  sandboxes: {
+    title: 'Started & Resumed Sandboxes',
+    description:
+      'The number of sandboxes started or resumed during the selected period.',
+  },
+  cost: {
+    title: 'Usage Cost',
+    description:
+      'The total cost of vCPU and RAM usage during the selected period.',
+  },
+  vcpu: {
+    title: 'vCPU Hours',
+    description:
+      'The total vCPU usage over time. One vCPU running for one hour equals one vCPU hour.',
+  },
+  ram: {
+    title: 'RAM Hours',
+    description:
+      'The total RAM usage over time. One GiB of RAM used for one hour equals one RAM hour.',
+  },
 }
 
 interface UsageMetricChartContentProps {
@@ -63,9 +81,12 @@ function UsageMetricChartContent({
       <CardHeader className="space-y-2">
         <div className="flex flex-col gap-2 xl:flex-row xl:items-start xl:justify-between">
           <div className="flex min-w-0 flex-col gap-2">
-            <span className="prose-label-highlight uppercase max-md:text-sm">
-              {config.title}
-            </span>
+            <div className="flex items-center gap-1">
+              <span className="prose-label-highlight uppercase max-md:text-sm">
+                {config.title}
+              </span>
+              <HelpTooltip>{config.description}</HelpTooltip>
+            </div>
             <AnimatedMetricDisplay
               value={displayValue}
               label={label}
