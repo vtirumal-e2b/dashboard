@@ -9,6 +9,15 @@ const oryConfig: OryClientConfiguration = {
   sdk: {
     url: process.env.NEXT_PUBLIC_ORY_SDK_URL ?? process.env.ORY_SDK_URL,
   },
+  intl: {
+    locale: 'en',
+    customTranslations: {
+      en: {
+        'identities.messages.4000006':
+          'Incorrect email or password. Please try again.',
+      },
+    },
+  },
   project: {
     name: 'E2B',
     hide_ory_branding: true,
