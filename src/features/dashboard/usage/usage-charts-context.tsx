@@ -8,6 +8,7 @@ import {
   useContext,
   useMemo,
   useState,
+  useTransition,
 } from 'react'
 import type { UsageResponse } from '@/core/modules/billing/models'
 import { useTimezone } from '@/features/dashboard/timezone'
@@ -56,6 +57,8 @@ interface UsageChartsContextValue {
   setFullscreenMetric: (
     metric: 'sandboxes' | 'cost' | 'vcpu' | 'ram' | null
   ) => void
+  /** True while a time range change is being applied and charts recompute. */
+  isPending: boolean
 }
 
 const UsageChartsContext = createContext<UsageChartsContextValue | undefined>(
@@ -79,9 +82,12 @@ export function UsageChartsProvider({
   const { timezone } = useTimezone()
   // MUTABLE STATE
 
+  const [isPending, startTransition] = useTransition()
+
   const [params, setParams] = useQueryStates(timeframeParams, {
     history: 'push',
     shallow: true,
+    startTransition,
   })
 
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null)
@@ -273,6 +279,7 @@ export function UsageChartsProvider({
       displayValues,
       fullscreenMetric,
       setFullscreenMetric,
+      isPending,
     }),
     [
       displayedData,
@@ -285,6 +292,7 @@ export function UsageChartsProvider({
       samplingMode,
       displayValues,
       fullscreenMetric,
+      isPending,
     ]
   )
 

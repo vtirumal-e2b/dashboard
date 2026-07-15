@@ -7,6 +7,7 @@ import { getUsage } from '@/core/server/functions/usage/get-usage'
 import { EMPTY_USAGE } from '@/features/dashboard/usage/redesign/usage-fallback'
 import { UsageMetricDetail } from '@/features/dashboard/usage/redesign/usage-metric-detail'
 import { UsageChartsProvider } from '@/features/dashboard/usage/usage-charts-context'
+import { UsageLoadingOverlay } from '@/features/dashboard/usage/usage-loading-overlay'
 import { UsageMetricChart } from '@/features/dashboard/usage/usage-metric-chart'
 import { UsageTopTimeRangeControls } from '@/features/dashboard/usage/usage-top-time-range-controls'
 import ErrorBoundary from '@/ui/error'
@@ -66,7 +67,8 @@ export default async function UsagePage({
 
   return (
     <UsageChartsProvider data={result.data}>
-      <div className="h-full max-h-full min-h-0 overflow-y-auto">
+      <div className="relative h-full max-h-full min-h-0 overflow-y-auto">
+        <UsageLoadingOverlay />
         <div className="container mx-auto p-0 md:p-8 2xl:px-24 2xl:py-8 max-w-[1800px] lg:flex lg:flex-col lg:h-full">
           <Frame
             classNames={{

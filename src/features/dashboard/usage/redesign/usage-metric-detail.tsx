@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import { ChevronDownIcon, CpuIcon } from '@/ui/primitives/icons'
 import { Tabs, TabsList, TabsTrigger } from '@/ui/primitives/tabs'
 import { useUsageCharts } from '../usage-charts-context'
+import { UsageLoadingOverlay } from '../usage-loading-overlay'
 import { UsageTopTimeRangeControls } from '../usage-top-time-range-controls'
 import { USAGE_METRICS, type UsageMetricKey } from './metrics'
 import { SingleMetricChart } from './single-metric-chart'
@@ -36,7 +37,8 @@ const RESOURCE_META: Record<Resource, ResourceMeta> = {
 
 export function UsageMetricDetail({ metric }: { metric: UsageMetricKey }) {
   return (
-    <div className="h-full max-h-full min-h-0 overflow-y-auto">
+    <div className="relative h-full max-h-full min-h-0 overflow-y-auto">
+      <UsageLoadingOverlay />
       <div className="flex w-full flex-col gap-4 p-6">
         <div className="flex flex-wrap items-center gap-1">
           <UsageTopTimeRangeControls />
