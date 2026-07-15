@@ -24,8 +24,14 @@ const CreateTeamSchema = z.object({
   name: TeamNameSchema,
 })
 
+const EmailSchema = z
+  .string()
+  .trim()
+  .min(1, { message: 'Email is required' })
+  .pipe(z.email({ message: 'Please enter a valid email address' }))
+
 const AddTeamMemberSchema = z.object({
-  email: z.email(),
+  email: EmailSchema,
 })
 
 const RemoveTeamMemberSchema = z.object({
@@ -35,6 +41,7 @@ const RemoveTeamMemberSchema = z.object({
 export {
   AddTeamMemberSchema,
   CreateTeamSchema,
+  EmailSchema,
   RemoveTeamMemberSchema,
   TEAM_NAME_MAX_LENGTH,
   TeamNameSchema,

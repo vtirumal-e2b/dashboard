@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
+import { EmailSchema } from '@/core/modules/teams/schemas'
 import {
   defaultErrorToast,
   defaultSuccessToast,
@@ -25,7 +26,7 @@ import { Input } from '@/ui/primitives/input'
 import { useDashboard } from '../context'
 
 const addMemberSchema = z.object({
-  email: z.email(),
+  email: EmailSchema,
 })
 
 type AddMemberForm = z.infer<typeof addMemberSchema>
