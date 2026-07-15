@@ -4,15 +4,22 @@ import {
   formatChartTimestampLocal,
   formatChartTimestampUTC,
   formatCPUCores,
+  formatDate,
   formatDateParts,
+  formatDateRange,
+  formatDateWithSpaces,
   formatDecimal,
   formatDuration,
+  formatDurationCompact,
   formatMemory,
   formatNumber,
+  formatTimeAgoCompact,
   formatTimeAxisLabel,
+  formatTimeWithSpaces,
   parseUTCDateComponents,
   pluralize,
 } from '@/lib/utils/formatting'
+import { requireTimezone } from './helpers/timezone'
 
 describe('Date & Time Formatting', () => {
   beforeEach(() => {
@@ -156,6 +163,90 @@ describe('Date & Time Formatting', () => {
     it('formats averaging period text', () => {
       expect(formatAveragingPeriod(5000)).toBe('5 seconds average')
       expect(formatAveragingPeriod(60000)).toBe('1 minute average')
+    })
+  })
+
+  describe('formatDurationCompact', () => {
+    it('formats sub-minute durations as seconds', () => {
+      expect(formatDurationCompact(5000)).toBe('5s')
+    })
+
+    it('shows a single decimal of seconds when requested', () => {
+      expect(formatDurationCompact(5500, true)).toBe('5.5s')
+    })
+
+    it('formats minutes with remaining seconds', () => {
+      expect(formatDurationCompact(125000)).toBe('2m 5s')
+    })
+
+    it('formats hours with remaining minutes and drops seconds', () => {
+      expect(formatDurationCompact(3661000)).toBe('1h 1m')
+    })
+  })
+
+  describe('formatTimeAgoCompact', () => {
+    it('collapses sub-minute values', () => {
+      expect(formatTimeAgoCompact(30000)).toBe('< 1m ago')
+    })
+
+    it('formats minutes', () => {
+      expect(formatTimeAgoCompact(120000)).toBe('2m ago')
+    })
+
+    it('formats hours with remaining minutes', () => {
+      expect(formatTimeAgoCompact(3720000)).toBe('1h 2m ago')
+    })
+
+    it('formats days with remaining hours', () => {
+      expect(formatTimeAgoCompact(90000000)).toBe('1d 1h ago')
+    })
+  })
+
+  describe('formatDate', () => {
+    const utc = requireTimezone('UTC')
+
+    it('returns null for an invalid date', () => {
+      expect(formatDate('not a date', { timezone: utc })).toBeNull()
+    })
+
+    it('formats a calendar date by default', () => {
+      expect(formatDate('2024-01-05T14:30:45Z', { timezone: utc })).toBe(
+        'Jan 5, 2024'
+      )
+    })
+
+    it('honors the time preset in the requested timezone', () => {
+      expect(
+        formatDate('2024-01-05T14:30:45Z', { timezone: utc, format: 'time' })
+      ).toBe('2:30:45 PM')
+    })
+  })
+
+  describe('formatDateRange', () => {
+    it('appends the timezone abbreviation to non-timezone presets', () => {
+      const utc = requireTimezone('UTC')
+
+      expect(
+        formatDateRange('2024-01-05T00:00:00Z', '2024-01-06T00:00:00Z', {
+          timezone: utc,
+        })
+      ).toBe('Jan 5, 2024 - Jan 6, 2024 UTC')
+    })
+  })
+
+  describe('formatDateWithSpaces', () => {
+    it('formats a date with spaced separators', () => {
+      expect(formatDateWithSpaces(new Date(2024, 0, 5))).toBe('05 / 01 / 2024')
+    })
+
+    it('returns an empty string for null', () => {
+      expect(formatDateWithSpaces(null)).toBe('')
+    })
+  })
+
+  describe('formatTimeWithSpaces', () => {
+    it('zero-pads and spaces the time components', () => {
+      expect(formatTimeWithSpaces(9, 5, 3)).toBe('09 : 05 : 03')
     })
   })
 })
