@@ -9,7 +9,11 @@ import type { z } from 'zod'
 import { CreateApiKeySchema } from '@/core/modules/keys/schemas'
 import { useDashboard } from '@/features/dashboard/context'
 import { useClipboard } from '@/lib/hooks/use-clipboard'
-import { defaultErrorToast, useToast } from '@/lib/hooks/use-toast'
+import {
+  defaultErrorToast,
+  defaultSuccessToast,
+  useToast,
+} from '@/lib/hooks/use-toast'
 import { cn } from '@/lib/utils'
 import { useTRPC } from '@/trpc/client'
 import { Button } from '@/ui/primitives/button'
@@ -200,6 +204,7 @@ export const CreateApiKeyDialog: FC<CreateApiKeyDialogProps> = ({
                   onClick={() => {
                     void copyReveal(createdKey)
                     posthog.capture('copied API key')
+                    toast(defaultSuccessToast('API key copied to clipboard'))
                   }}
                 >
                   <span
