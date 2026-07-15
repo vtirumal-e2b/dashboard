@@ -53,7 +53,9 @@ export function SandboxesHeader({
           {showFilteredRowCount ? (
             <>
               <span className="text-fg">
-                {filteredCount} {filteredCount === 1 ? 'result' : 'results'}
+                {filteredCount === 0
+                  ? 'No results'
+                  : `${filteredCount} ${filteredCount === 1 ? 'result' : 'results'}`}
               </span>
               <span className="text-fg-tertiary"> · </span>
               <span className="text-fg-tertiary">{totalCount} total</span>
