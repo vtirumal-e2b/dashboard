@@ -92,7 +92,7 @@ export const AddMemberForm = ({ className, onSuccess }: AddMemberFormProps) => {
                 <Input
                   className="h-9 font-sans"
                   aria-label="Email"
-                  placeholder="Enter email"
+                  placeholder="member@acme.com"
                   {...field}
                 />
               </FormControl>
