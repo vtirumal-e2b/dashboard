@@ -1,6 +1,12 @@
 import { TRPCError } from '@trpc/server'
 import { millisecondsInDay } from 'date-fns/constants'
-import { Sandbox, TimeoutError } from 'e2b'
+import {
+  AuthenticationError,
+  NotFoundError,
+  RateLimitError,
+  Sandbox,
+  TimeoutError,
+} from 'e2b'
 import { z } from 'zod'
 import { authHeaders } from '@/configs/api'
 import {
@@ -31,6 +37,44 @@ const sandboxRepositoryProcedure = protectedTeamProcedure.use(
     })
   )
 )
+
+// Turns an SDK failure from `Sandbox.create` into a TRPCError whose message
+// tells the user what went wrong and how to recover, instead of a generic
+// "Failed to create terminal sandbox".
+function createTerminalSandboxError(
+  error: unknown,
+  template: string
+): TRPCError {
+  if (error instanceof NotFoundError) {
+    return new TRPCError({
+      code: 'NOT_FOUND',
+      message: `Couldn't create a sandbox: the template "${template}" wasn't found. Check the template name and that it's available to your team.`,
+      cause: error,
+    })
+  }
+
+  if (error instanceof AuthenticationError) {
+    return new TRPCError({
+      code: 'FORBIDDEN',
+      message: `Couldn't create a "${template}" sandbox: your team isn't authorized to do this. Check your team's permissions and billing status.`,
+      cause: error,
+    })
+  }
+
+  if (error instanceof RateLimitError) {
+    return new TRPCError({
+      code: 'TOO_MANY_REQUESTS',
+      message: `Couldn't create a "${template}" sandbox: too many requests right now. Wait a moment and try again.`,
+      cause: error,
+    })
+  }
+
+  return new TRPCError({
+    code: 'INTERNAL_SERVER_ERROR',
+    message: `Couldn't create a "${template}" sandbox. Please try again in a moment.`,
+    cause: error,
+  })
+}
 
 export const sandboxRouter = createTRPCRouter({
   // QUERIES
@@ -293,17 +337,19 @@ export const sandboxRouter = createTRPCRouter({
           throw new TRPCError({
             code: 'TIMEOUT',
             message: sandboxId
-              ? 'Timed out connecting to terminal sandbox'
-              : 'Timed out creating terminal sandbox',
+              ? 'Timed out connecting to terminal sandbox. Try again in a moment.'
+              : `Timed out creating a "${normalizedTemplate}" sandbox. Try again in a moment.`,
             cause: error,
           })
         }
 
+        if (!sandboxId) {
+          throw createTerminalSandboxError(error, normalizedTemplate)
+        }
+
         throw new TRPCError({
           code: 'INTERNAL_SERVER_ERROR',
-          message: sandboxId
-            ? 'Failed to connect to terminal sandbox'
-            : 'Failed to create terminal sandbox',
+          message: 'Failed to connect to terminal sandbox',
           cause: error,
         })
       }

@@ -73,6 +73,8 @@ export function isExpectedTRPCError(error: TRPCError): boolean {
     case 'NOT_FOUND':
     case 'BAD_REQUEST':
     case 'CONFLICT':
+    case 'TIMEOUT':
+    case 'TOO_MANY_REQUESTS':
       return true
     default:
       return false

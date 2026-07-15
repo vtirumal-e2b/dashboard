@@ -29,6 +29,9 @@ vi.mock('e2b', () => ({
     getFullInfo: sdkMock.getFullInfo,
   },
   TimeoutError: class TimeoutError extends Error {},
+  NotFoundError: class NotFoundError extends Error {},
+  AuthenticationError: class AuthenticationError extends Error {},
+  RateLimitError: class RateLimitError extends Error {},
 }))
 
 const authMock = vi.hoisted(() => ({ getAuthContext: vi.fn() }))
@@ -111,6 +114,68 @@ describe('sandbox lifecycle side effects', () => {
 
       expect(sdkMock.create).toHaveBeenCalledTimes(1)
       expect(sdkMock.connect).not.toHaveBeenCalled()
+    })
+
+    it('surfaces a template-specific NOT_FOUND error when creation fails with NotFoundError', async () => {
+      const { NotFoundError } = await import('e2b')
+      sdkMock.create.mockRejectedValueOnce(
+        new NotFoundError('template not found')
+      )
+
+      const c = await caller()
+      await expect(
+        c.openTerminal({ teamSlug: 'team-slug', template: 'base' })
+      ).rejects.toMatchObject({
+        code: 'NOT_FOUND',
+        message: expect.stringContaining('template "base" wasn\'t found'),
+      })
+    })
+
+    it('maps AuthenticationError to a FORBIDDEN error', async () => {
+      const { AuthenticationError } = await import('e2b')
+      sdkMock.create.mockRejectedValueOnce(
+        new AuthenticationError('unauthorized')
+      )
+
+      const c = await caller()
+      await expect(
+        c.openTerminal({ teamSlug: 'team-slug', template: 'base' })
+      ).rejects.toMatchObject({ code: 'FORBIDDEN' })
+    })
+
+    it('maps RateLimitError to a surfaced TOO_MANY_REQUESTS error', async () => {
+      const { RateLimitError } = await import('e2b')
+      sdkMock.create.mockRejectedValueOnce(new RateLimitError('slow down'))
+
+      const c = await caller()
+      await expect(
+        c.openTerminal({ teamSlug: 'team-slug', template: 'base' })
+      ).rejects.toMatchObject({
+        code: 'TOO_MANY_REQUESTS',
+        message: expect.stringContaining('too many requests'),
+      })
+    })
+
+    it('surfaces the template in the timeout message when creation times out', async () => {
+      const { TimeoutError } = await import('e2b')
+      sdkMock.create.mockRejectedValueOnce(new TimeoutError('deadline'))
+
+      const c = await caller()
+      await expect(
+        c.openTerminal({ teamSlug: 'team-slug', template: 'base' })
+      ).rejects.toMatchObject({
+        code: 'TIMEOUT',
+        message: expect.stringContaining('"base"'),
+      })
+    })
+
+    it('does not leak the raw reason for unknown creation failures', async () => {
+      sdkMock.create.mockRejectedValueOnce(new Error('internal db exploded'))
+
+      const c = await caller()
+      await expect(
+        c.openTerminal({ teamSlug: 'team-slug', template: 'base' })
+      ).rejects.toMatchObject({ code: 'INTERNAL_SERVER_ERROR' })
     })
   })
 })
