@@ -99,6 +99,12 @@ interface SandboxesTableViewProps {
   fetchNextPage?: () => void
 }
 
+/**
+ * Shared presentational table for the sandboxes list. Renders a resizable,
+ * sortable, filterable TanStack Table driven by the sandbox list store, with
+ * client-side column sizing persisted to local storage and infinite scrolling.
+ * Data fetching is left to callers (`NewSandboxesTable` / `LegacySandboxesTable`).
+ */
 function SandboxesTableView({
   sandboxes,
   columns,
