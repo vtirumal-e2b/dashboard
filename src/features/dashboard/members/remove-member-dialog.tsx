@@ -7,11 +7,12 @@ import {
   DialogClose,
   DialogContent,
   DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/ui/primitives/dialog'
-import { RemoveIcon } from '@/ui/primitives/icons'
+import { RemoveIcon, WarningIcon } from '@/ui/primitives/icons'
 
 interface RemoveMemberDialogProps {
   isRemoving: boolean
@@ -42,36 +43,40 @@ export const RemoveMemberDialog = ({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent hideClose>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
-          <DialogHeader className="min-w-0 flex-1 gap-2 text-left">
+        <DialogHeader className="flex-row items-center gap-3 text-left">
+          <div className="bg-accent-error-bg text-accent-error-highlight flex size-9 shrink-0 items-center justify-center rounded-full">
+            <WarningIcon className="size-4" />
+          </div>
+          <div className="min-w-0 flex-1 space-y-1">
             <DialogTitle>Remove {shortMemberName}?</DialogTitle>
             <DialogDescription className="prose-body">
-              {fullMemberName} will be removed from {teamLabel}
+              <span className="text-fg">{fullMemberName}</span> will be removed
+              from {teamLabel}. This action cannot be undone.
             </DialogDescription>
-          </DialogHeader>
-          <div className="flex shrink-0 items-center justify-end gap-5">
-            <DialogClose asChild>
-              <Button
-                className="font-sans normal-case text-fg-tertiary hover:text-fg-tertiary focus:text-fg-tertiary"
-                disabled={isRemoving}
-                type="button"
-                variant="tertiary"
-              >
-                Cancel
-              </Button>
-            </DialogClose>
-            <Button
-              className="font-sans normal-case"
-              loading={isRemoving ? 'Removing...' : undefined}
-              onClick={onRemove}
-              type="button"
-              variant="error"
-            >
-              <RemoveIcon className="size-4" />
-              Remove
-            </Button>
           </div>
-        </div>
+        </DialogHeader>
+        <DialogFooter className="mt-2">
+          <DialogClose asChild>
+            <Button
+              className="font-sans normal-case text-fg-tertiary hover:text-fg-tertiary focus:text-fg-tertiary"
+              disabled={isRemoving}
+              type="button"
+              variant="tertiary"
+            >
+              Cancel
+            </Button>
+          </DialogClose>
+          <Button
+            className="font-sans normal-case"
+            loading={isRemoving ? 'Removing...' : undefined}
+            onClick={onRemove}
+            type="button"
+            variant="error"
+          >
+            <RemoveIcon className="size-4" />
+            Remove
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   )
