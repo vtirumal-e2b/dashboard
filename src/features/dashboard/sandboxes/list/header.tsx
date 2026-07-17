@@ -40,7 +40,9 @@ export function SandboxesHeader({
     <header className="flex w-full flex-col gap-2 md:flex-row md:flex-wrap md:items-start md:justify-between">
       <div className="flex min-w-0 flex-1 basis-full flex-wrap items-start gap-1 md:basis-0 md:items-center">
         <div className="w-full sm:w-auto sm:shrink-0">
-          <SearchInput />
+          <SearchInput
+            noResults={Boolean(globalFilter) && filteredCount === 0}
+          />
         </div>
 
         <Suspense fallback={null}>
