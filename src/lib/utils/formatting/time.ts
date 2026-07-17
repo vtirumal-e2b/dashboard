@@ -222,6 +222,9 @@ const formatTimeWithCentiseconds = (
   return `${formatInTimeZone(value, timezone, 'hh:mm:ss')}.${centiseconds} ${formatInTimeZone(value, timezone, 'a')}`
 }
 
+// Formats a date/timestamp into a localized string for the given timezone and
+// preset (defaults to 'date'). Accepts a Date, epoch ms, or parseable string;
+// returns null for invalid inputs.
 const formatDate = (
   value: string | number | Date,
   { timezone, format = 'date' }: FormatDateOptions
