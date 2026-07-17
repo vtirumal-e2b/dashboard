@@ -145,7 +145,7 @@ function ErrorState({
             <AlertTitle>Error</AlertTitle>
             <AlertDescription>
               {message ??
-                'Something went wrong while linking the CLI. Please try again.'}
+                'We couldn’t link your CLI. The link may have expired or been interrupted. Return to your terminal and run the login command again.'}
             </AlertDescription>
           </Alert>
         )}
