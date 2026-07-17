@@ -27,7 +27,7 @@ const ThemeSwitcher = ({ className }: ThemeSwitcherProps) => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className={className} asChild>
-        <IconButton>
+        <IconButton aria-label="Toggle theme">
           {resolvedTheme === 'light' ? (
             <SunIcon key="light" />
           ) : (
