@@ -2,7 +2,8 @@
 
 import { useId, useState } from 'react'
 import { cn } from '@/lib/utils'
-import { ChevronDownIcon, CpuIcon } from '@/ui/primitives/icons'
+import HelpTooltip from '@/ui/help-tooltip'
+import { ChevronDownIcon, CpuIcon, InfoIcon } from '@/ui/primitives/icons'
 import { Tabs, TabsList, TabsTrigger } from '@/ui/primitives/tabs'
 import { useUsageCharts } from '../usage-charts-context'
 import { UsageTopTimeRangeControls } from '../usage-top-time-range-controls'
@@ -106,7 +107,18 @@ function ResourceRow({
         aria-controls={panelId}
         className="flex w-full items-center justify-between py-3"
       >
-        <span className="prose-body text-fg">{meta.label}</span>
+        <span className="prose-body text-fg flex items-center gap-1.5">
+          {meta.label}
+          <HelpTooltip
+            trigger={
+              <span className="inline-flex text-fg-tertiary">
+                <InfoIcon className="size-4" />
+              </span>
+            }
+          >
+            {USAGE_METRICS[resource].description}
+          </HelpTooltip>
+        </span>
         <span className="flex items-center gap-2">
           <span className="prose-body-numeric text-fg font-mono">
             {USAGE_METRICS.cost.format(cost)}

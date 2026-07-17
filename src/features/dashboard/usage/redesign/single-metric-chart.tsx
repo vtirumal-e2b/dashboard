@@ -3,6 +3,7 @@
 import { useTimezone } from '@/features/dashboard/timezone'
 import { cn } from '@/lib/utils'
 import { formatDateRange } from '@/lib/utils/formatting'
+import HelpTooltip from '@/ui/help-tooltip'
 import { useUsageCharts } from '../usage-charts-context'
 import { USAGE_METRICS, type UsageMetricKey } from './metrics'
 import { type HoverSection, UsageAreaChart } from './usage-area-chart'
@@ -76,9 +77,10 @@ export function SingleMetricChart({
           <span className="prose-value-big text-fg font-mono uppercase">
             {meta.format(totals[metric])}
           </span>
-          <span className="prose-label text-fg-tertiary uppercase">
+          <span className="prose-label text-fg-tertiary flex items-center gap-1.5 uppercase">
             total {meta.label} for{' '}
             {formatDateRange(timeframe.start, timeframe.end, { timezone })}
+            <HelpTooltip>{meta.description}</HelpTooltip>
           </span>
         </div>
       </div>

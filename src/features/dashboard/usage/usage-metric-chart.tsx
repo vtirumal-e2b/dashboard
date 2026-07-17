@@ -4,6 +4,7 @@ import { DialogTitle } from '@radix-ui/react-dialog'
 import { useState } from 'react'
 import { AnimatedMetricDisplay } from '@/features/dashboard/sandboxes/monitoring/charts/animated-metric-display'
 import { cn } from '@/lib/utils'
+import HelpTooltip from '@/ui/help-tooltip'
 import {
   Card,
   CardContent,
@@ -21,13 +22,30 @@ type UsageMetricType = 'sandboxes' | 'cost' | 'vcpu' | 'ram'
 
 interface MetricConfig {
   title: string
+  description: string
 }
 
 const METRIC_CONFIGS: Record<UsageMetricType, MetricConfig> = {
-  sandboxes: { title: 'Started & Resumed Sandboxes' },
-  cost: { title: 'Usage Cost' },
-  vcpu: { title: 'vCPU Hours' },
-  ram: { title: 'RAM Hours' },
+  sandboxes: {
+    title: 'Started & Resumed Sandboxes',
+    description:
+      'The number of sandboxes started and resumed during the selected time range.',
+  },
+  cost: {
+    title: 'Usage Cost',
+    description:
+      'Your total compute cost (vCPU and RAM) for the selected time range.',
+  },
+  vcpu: {
+    title: 'vCPU Hours',
+    description:
+      'Total vCPU hours consumed by your sandboxes during the selected time range.',
+  },
+  ram: {
+    title: 'RAM Hours',
+    description:
+      'Total RAM (GiB) hours consumed by your sandboxes during the selected time range.',
+  },
 }
 
 interface UsageMetricChartContentProps {
@@ -63,8 +81,9 @@ function UsageMetricChartContent({
       <CardHeader className="space-y-2">
         <div className="flex flex-col gap-2 xl:flex-row xl:items-start xl:justify-between">
           <div className="flex min-w-0 flex-col gap-2">
-            <span className="prose-label-highlight uppercase max-md:text-sm">
+            <span className="prose-label-highlight flex items-center gap-1.5 uppercase max-md:text-sm">
               {config.title}
+              <HelpTooltip>{config.description}</HelpTooltip>
             </span>
             <AnimatedMetricDisplay
               value={displayValue}
