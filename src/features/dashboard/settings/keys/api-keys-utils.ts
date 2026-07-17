@@ -23,6 +23,16 @@ const matchesApiKeySearch = (apiKey: TeamAPIKey, query: string): boolean => {
   return getMaskedIdSearchString(apiKey).includes(q)
 }
 
+/** Display label for a key, falling back to "Untitled" for blank names. */
+const getApiKeyLabel = (apiKey: TeamAPIKey): string =>
+  apiKey.name.trim() ? apiKey.name.trim() : 'Untitled'
+
+/** True when the typed confirmation matches the key's label (whitespace-insensitive). */
+const matchesApiKeyDeleteConfirmation = (
+  input: string,
+  apiKey: TeamAPIKey
+): boolean => input.trim() === getApiKeyLabel(apiKey)
+
 /** Human line for last-used cell, matching legacy semantics for pre-collection keys. */
 const getLastUsedLabel = (apiKey: TeamAPIKey): string => {
   if (apiKey.lastUsed) return formatRelativeAgo(new Date(apiKey.lastUsed))
@@ -37,7 +47,9 @@ const getLastUsedLabel = (apiKey: TeamAPIKey): string => {
 
 export {
   formatMaskedApiKey,
+  getApiKeyLabel,
   getLastUsedLabel,
   getMaskedIdSearchString,
+  matchesApiKeyDeleteConfirmation,
   matchesApiKeySearch,
 }
