@@ -20,6 +20,10 @@ type KeysRepositoryDeps = {
 
 export type KeysScope = TeamRequestScope
 
+// API keys are team-scoped credentials that authenticate requests to the E2B
+// infra API. This repository proxies key management to that API; the raw secret
+// is only ever returned by createApiKey, so the UI must surface it at creation
+// time since it cannot be retrieved again afterwards.
 export interface KeysRepository {
   listTeamApiKeys(): Promise<RepoResult<TeamAPIKey[]>>
   createApiKey(name: string): Promise<RepoResult<CreatedTeamAPIKey>>
