@@ -539,7 +539,7 @@ export const sidebarMenuButtonVariants = cva(
     // Hover & Focus
     'hover:bg-bg-hover',
     // Focus
-    'focus-visible:bg-bg-hover',
+    'focus-visible:bg-bg-hover focus-visible:ring-2',
     // Active/selected state
     'data-[active=true]:bg-bg-highlight data-[active=true]:text-accent-main-highlight data-[active=true]:hover:bg-bg-highlight',
     // Open state (e.g. dropdown trigger)
