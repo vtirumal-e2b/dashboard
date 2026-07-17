@@ -199,7 +199,7 @@ function ComputeUsageChart({
             snap: false,
             label: {
               backgroundColor: 'transparent',
-              // only to get currently axis value
+              // only to get current axis value
               formatter: handleAxisPointer,
             },
           },
