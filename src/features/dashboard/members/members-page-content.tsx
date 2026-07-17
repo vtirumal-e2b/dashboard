@@ -16,6 +16,7 @@ import { AddMemberDialog } from './add-member-dialog'
 import { MemberTable } from './member-table'
 import { getAddedByMember } from './member-table.utils'
 import { MemberTableRow } from './member-table-row'
+import { MembersEmptyState } from './members-empty-state'
 
 const useMembersQuery = () => {
   const { team } = useDashboard()
@@ -48,13 +49,15 @@ const MembersTableRows = ({ query }: { query: string }) => {
     })
   }, [members, query])
 
+  if (members.length === 0) {
+    return <MembersEmptyState />
+  }
+
   if (filtered.length === 0) {
     return (
       <TableEmptyState colSpan={3}>
         <p className="prose-body-highlight text-fg-tertiary">
-          {members.length === 0
-            ? 'No team members found.'
-            : 'No members match your search.'}
+          No members match your search.
         </p>
       </TableEmptyState>
     )
