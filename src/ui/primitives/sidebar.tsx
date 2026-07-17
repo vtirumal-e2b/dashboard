@@ -372,6 +372,7 @@ function SidebarInput({
     <Input
       data-slot="sidebar-input"
       data-sidebar="input"
+      placeholder="Search"
       className={cn('bg-background h-8 w-full shadow-none', className)}
       {...props}
     />
