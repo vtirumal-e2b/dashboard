@@ -151,7 +151,7 @@ export const CreateApiKeyDialog: FC<CreateApiKeyDialogProps> = ({
                               'h-9 min-h-9 flex-1 rounded-none border-stroke bg-bg font-sans text-sm normal-case',
                               'placeholder:text-fg-tertiary'
                             )}
-                            placeholder="Enter key name"
+                            placeholder="Name your API key"
                             autoComplete="off"
                             data-1p-ignore
                             data-form-type="other"
