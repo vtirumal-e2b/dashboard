@@ -25,7 +25,11 @@ import { Input } from '@/ui/primitives/input'
 import { useDashboard } from '../context'
 
 const addMemberSchema = z.object({
-  email: z.email(),
+  email: z
+    .string()
+    .trim()
+    .min(1, { message: 'Email is required' })
+    .pipe(z.email({ message: 'Please enter a valid email address' })),
 })
 
 type AddMemberForm = z.infer<typeof addMemberSchema>
