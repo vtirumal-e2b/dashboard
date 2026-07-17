@@ -18,7 +18,8 @@ import {
 import type { FilesystemNode } from './filesystem/types'
 
 export const HANDLED_ERRORS = {
-  'signal timed out': 'The operation timed out. Please try again later.',
+  'signal timed out':
+    'The request timed out because the sandbox took too long to respond. It may be busy or temporarily unreachable — please check your connection and try again in a few moments.',
   'user aborted a request':
     'The request was cancelled. Try downloading the file.',
 } as const
