@@ -68,7 +68,11 @@ export default function PauseButton({ className }: PauseButtonProps) {
       description="Are you sure you want to pause this sandbox? Its state will be preserved, and you can resume it later."
       confirm="Pause Sandbox"
       trigger={
-        <Button variant="secondary" className={className}>
+        <Button
+          variant="secondary"
+          className={className}
+          aria-label="Pause sandbox"
+        >
           <PausedIcon />
           Pause
         </Button>
