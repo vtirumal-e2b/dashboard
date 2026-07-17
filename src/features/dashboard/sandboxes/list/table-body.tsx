@@ -4,6 +4,11 @@ import { DataTableBody } from '@/ui/data-table'
 import { LoadMoreButton } from '@/ui/pagination-buttons'
 import { Button } from '@/ui/primitives/button'
 import { AddIcon, CloseIcon } from '@/ui/primitives/icons'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from '@/ui/primitives/tooltip'
 import SandboxesListEmpty from './empty'
 import { useSandboxesMetrics } from './hooks/use-sandboxes-metrics'
 import { useSandboxListTableStore } from './stores/table-store'
@@ -113,12 +118,20 @@ export const SandboxesTableBody = ({
         title="No Sandboxes Yet"
         description="Running and paused sandboxes can be observed here."
         actions={
-          <Button variant="secondary" asChild className="w-full gap-2">
-            <a href="/docs/quickstart" target="_blank" rel="noopener">
-              <AddIcon />
-              Create a Sandbox
-            </a>
-          </Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="secondary" asChild className="w-full gap-2">
+                <a href="/docs/quickstart" target="_blank" rel="noopener">
+                  <AddIcon />
+                  Create a Sandbox
+                </a>
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              Opens the quickstart guide with steps to spin up your first
+              sandbox.
+            </TooltipContent>
+          </Tooltip>
         }
         className="h-full max-md:sticky max-md:left-0 max-md:w-[calc(100svw-1.5rem)]"
       />
