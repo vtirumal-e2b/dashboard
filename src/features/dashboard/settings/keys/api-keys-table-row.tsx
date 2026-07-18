@@ -119,16 +119,23 @@ export const ApiKeysTableRow = ({ apiKey, onDelete }: ApiKeysTableRowProps) => {
             ) : (
               <span className="size-5 shrink-0" aria-hidden />
             )}
-            <Button
-              type="button"
-              variant="quaternary"
-              size="none"
-              className="text-fg-tertiary hover:text-fg shrink-0 active:translate-y-0"
-              aria-label={`Delete ${apiKey.name ?? 'API key'}`}
-              onClick={onDelete}
-            >
-              <RemoveIcon className="size-4" />
-            </Button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  variant="quaternary"
+                  size="none"
+                  className="text-fg-tertiary hover:text-fg shrink-0 active:translate-y-0"
+                  aria-label={`Delete ${apiKey.name ?? 'API key'}`}
+                  onClick={onDelete}
+                >
+                  <RemoveIcon className="size-4" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="top">
+                Permanently delete this API key
+              </TooltipContent>
+            </Tooltip>
           </div>
         </div>
       </TableCell>
